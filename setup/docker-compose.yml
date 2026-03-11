@@ -1,0 +1,24 @@
+version: "3.8"
+
+services:
+  localstack:
+    image: localstack/localstack:latest
+    container_name: systango-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=cloudwatch,logs,sqs,dynamodb,secretsmanager,apigateway,s3,lambda,sns,iam
+      - EAGER_SERVICE_LOADING=1
+      - AWS_DEFAULT_REGION=us-east-1
+      - DEBUG=0
+    volumes:
+      - localstack_data:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  localstack_data:
